@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ShopSAS — Comparador Inteligente</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#4CAF50; --blue:#1E88E5; --bg:#f6f8fa; --card:#ffffff; --muted:#6b7280; --dark:#0f1722;
+    font-family:"Poppins", system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--dark);font-size:15px;line-height:1.35}
+  a{color:inherit}
+
+  /* HEADER */
+  header{display:flex;align-items:center;gap:12px;padding:12px 20px;background:linear-gradient(90deg,var(--blue),var(--green));color:white;position:sticky;top:0;z-index:80}
+  .logo{display:flex;align-items:center;gap:12px}
+  .logo img{height:44px;border-radius:8px;background:#fff;padding:4px;object-fit:contain}
+  .brand{font-weight:700;font-size:18px}
+  .searchWrap{flex:1;display:flex;align-items:center;gap:12px}
+  .searchField{flex:1;display:flex;align-items:center;background:#fff;padding:6px;border-radius:10px;box-shadow:0 4px 14px rgba(2,6,23,0.08)}
+  .searchField input{flex:1;border:none;padding:14px 14px;font-size:15px;border-radius:8px;outline:none}
+  .searchField button{background:var(--green);color:#fff;border:none;padding:12px 18px;border-radius:8px;cursor:pointer;font-weight:700}
+  .headerActions{display:flex;gap:10px;align-items:center}
+  .linkBtn{background:transparent;border:1px solid rgba(255,255,255,0.12);color:white;padding:8px 10px;border-radius:8px;cursor:pointer}
+  .iconBadge{background:#fff;color:var(--blue);padding:6px 8px;border-radius:999px;font-weight:700}
+
+  /* LAYOUT */
+  .container{max-width:1240px;margin:20px auto;padding:0 18px}
+  .grid{display:grid;grid-template-columns:300px 1fr;gap:18px}
+  @media(max-width:980px){.grid{grid-template-columns:1fr}}
+
+  /* LEFT: ofertas (tarjetas) */
+  .sidePanel{display:flex;flex-direction:column;gap:12px}
+  .offerCard{background:var(--card);padding:12px;border-radius:12px;box-shadow:0 6px 18px rgba(15,23,42,0.06);display:flex;gap:8px;align-items:center}
+  .offerCard img{width:80px;height:60px;object-fit:cover;border-radius:8px}
+  .offerCard .oTitle{font-weight:700;font-size:14px}
+  .offerCard .oSub{font-size:13px;color:var(--muted)}
+
+  /* FILTERS */
+  .filters{background:var(--card);padding:12px;border-radius:12px;box-shadow:0 6px 18px rgba(15,23,42,0.06)}
+  .filters h4{margin:6px 0 10px;font-size:14px}
+  .filterItem{margin-bottom:8px}
+  .filterItem label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  .filterItem select, .filterItem input{width:100%;padding:8px;border-radius:8px;border:1px solid #eef6fb}
+
+  /* RESULTS */
+  .resultsHeader{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .card{background:var(--card);display:flex;gap:18px;padding:16px;border-radius:12px;box-shadow:0 6px 18px rgba(15,23,42,0.04);align-items:center}
+  .thumb{width:140px;height:140px;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff;border:1px solid #f0f3f7}
+  .thumb img{max-width:130px;max-height:130px;object-fit:contain;display:block}
+  .info{flex:1}
+  .vendorTag{display:inline-block;background:var(--blue);color:#fff;padding:6px 8px;border-radius:8px;font-size:12px;margin-bottom:8px}
+  .title{font-weight:700;font-size:16px;margin:6px 0}
+  .meta{color:var(--muted);font-size:13px;margin-bottom:8px}
+  .priceRow{display:flex;align-items:center;gap:14px}
+  .price{font-size:20px;font-weight:800;color:var(--dark)}
+  .oldPrice{font-size:13px;color:var(--muted);text-decoration:line-through}
+  .buyCol{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+  .buyBtn{background:linear-gradient(180deg,var(--green),#39a14a);color:#fff;padding:10px 14px;border-radius:8px;font-weight:700;text-decoration:none}
+  .addBtn{background:#1e88e5;color:#fff;padding:8px 12px;border-radius:8px;border:none;cursor:pointer}
+  .smallBtn{background:#fff;padding:8px 10px;border-radius:8px;border:1px solid #eee;color:var(--muted);cursor:pointer}
+
+  .sellerList{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .seller{background:#f8fafc;padding:8px;border-radius:8px;font-size:13px;border:1px solid #eef6fb}
+
+  /* sponsored in-feed */
+  .sponsored{background:linear-gradient(90deg,#fff8f0,#fff);padding:12px;border-radius:12px;border:1px dashed #ffecd1;display:flex;gap:12px;align-items:center}
+  .sponsored img{width:120px;height:80px;object-fit:cover;border-radius:8px}
+  .sponsored .smeta{font-size:13px;color:var(--muted)}
+
+  /* cart panel */
+  #cartPanel{position:fixed;right:18px;bottom:18px;width:360px;max-height:70vh;overflow:auto;background:var(--card);border-radius:12px;box-shadow:0 12px 30px rgba(2,6,23,0.2);padding:14px;display:none;z-index:200}
+  #cartPanel h4{margin:0 0 12px}
+  .cartItem{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #f1f5f9}
+  .cartItem img{width:64px;height:64px;object-fit:contain;background:#fff;padding:6px;border-radius:8px}
+  .cartItem .cinfo{flex:1}
+  .cartFooter{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+
+  /* overlays */
+  .pageOverlay{position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.45);display:none;align-items:center;justify-content:center;z-index:250}
+  .pageCard{width:94%;max-width:920px;background:#fff;padding:18px;border-radius:12px}
+  .planRow{display:flex;gap:12px;flex-wrap:wrap}
+  .plan{flex:1;padding:14px;border-radius:10px;border:1px solid #eef6fb}
+  .subscribeBtn{background:var(--green);color:#fff;padding:10px 14px;border-radius:8px;border:none;cursor:pointer;font-weight:700}
+
+  /* auth */
+  .authForm{display:flex;flex-direction:column;gap:8px}
+  .authForm input{padding:10px;border-radius:8px;border:1px solid #e6eef6}
+
+  footer{padding:28px;text-align:center;color:var(--muted);margin-top:28px}
+
+  @media(max-width:700px){
+    .thumb{width:100px;height:100px}
+    #cartPanel{width:92%;right:4%;bottom:10%}
+    .grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <!-- Using your uploaded logo path; if running locally rename to logo.png and update path -->
+    <img src="/mnt/data/S - 1.jpg" alt="ShopSAS logo" id="siteLogo" onerror="this.style.display='none'">
+    <div class="brand">ShopSAS</div>
+  </div>
+
+  <div class="searchWrap" style="flex:1">
+    <div class="searchField">
+      <input id="q" placeholder="Buscar (ej: nike air force, iphone 15, le beau, reloj plata, balon qatar)" />
+      <button id="searchBtn">Buscar</button>
+    </div>
+  </div>
+
+  <div class="headerActions">
+    <button id="accountBtn" class="linkBtn">Cuenta</button>
+    <button id="cartBtn" class="linkBtn">Carrito (<span id="cartCount">0</span>)</button>
+    <button id="premiumBtn" class="linkBtn">Premium 👑</button>
+  </div>
+</header>
+
+<main class="container">
+  <div class="grid">
+    <!-- LEFT: ofertas + filtros (side column filled, option 3) -->
+    <aside style="display:flex;flex-direction:column;gap:12px">
+      <div class="sidePanel">
+        <div style="font-weight:700">Ofertas del día</div>
+
+        <!-- Offer cards (offers curated) -->
+        <div class="offerCard">
+          <img src="https://m.media-amazon.com/images/I/71dfxMFEWmL._AC_UY1000_.jpg" alt="Oferta AF1">
+          <div>
+            <div class="oTitle">Nike AF1 — Rebaja</div>
+            <div class="oSub">$75 • Envío express</div>
+          </div>
+        </div>
+
+        <div class="offerCard">
+          <img src="https://m.media-amazon.com/images/I/41VblpZEUHL._AC_UF1000,1000_QL80_.jpg" alt="Oferta iPhone">
+          <div>
+            <div class="oTitle">iPhone 15 Pro Max — Oferta</div>
+            <div class="oSub">$899 • Stock limitado</div>
+          </div>
+        </div>
+
+        <div class="offerCard">
+          <img src="https://m.media-amazon.com/images/I/7160ZQXrMEL._AC_UF1000,1000_QL80_.jpg" alt="Oferta perfume">
+          <div>
+            <div class="oTitle">Le Beau — 125ml</div>
+            <div class="oSub">$95 • Envío 3 días</div>
+          </div>
+        </div>
+
+        <div class="offerCard">
+          <img src="https://m.media-amazon.com/images/I/71wSq0UPYX._AC_UL1500_.jpg" alt="Oferta balón">
+          <div>
+            <div class="oTitle">Balón Qatar 2022</div>
+            <div class="oSub">$25 • Envío 4 días</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filtros abajo como complemento -->
+      <div class="filters">
+        <h4>Filtros</h4>
+        <div class="filterItem">
+          <label>Ordenar por</label>
+          <select id="sortSelect">
+            <option value="score">Recomendado (precio + eco)</option>
+            <option value="price_asc">Precio: menor primero</option>
+            <option value="price_desc">Precio: mayor primero</option>
+            <option value="fast">Entrega más rápida</option>
+            <option value="eco">Menor huella CO₂</option>
+          </select>
+        </div>
+        <div class="filterItem">
+          <label>Filtro: envío (días)</label>
+          <select id="deliveryFilter">
+            <option value="any">Cualquiera</option>
+            <option value="2">≤ 2 días</option>
+            <option value="5">≤ 5 días</option>
+            <option value="10">≤ 10 días</option>
+          </select>
+        </div>
+        <div class="filterItem">
+          <label>Mostrar</label>
+          <select id="countSelect">
+            <option value="5">Top 5 vendedores</option>
+            <option value="10">Top 10 vendedores</option>
+          </select>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT: resultados -->
+    <section>
+      <div class="resultsHeader">
+        <div class="left" id="resultsTitle">Resultados</div>
+        <div class="right">
+          <div style="color:var(--muted);font-size:13px" id="resultsCount">—</div>
+        </div>
+      </div>
+
+      <div id="resultsList"></div>
+    </section>
+  </div>
+</main>
+
+<!-- CART PANEL -->
+<div id="cartPanel" aria-hidden="true">
+  <h4>Carrito</h4>
+  <div id="cartItems"></div>
+  <div class="cartFooter">
+    <div style="font-weight:700">Total: $<span id="cartTotal">0.00</span></div>
+    <div>
+      <button onclick="checkout()" class="buyBtn" style="background:var(--blue);padding:8px 12px;border-radius:8px;color:#fff;border:none">Ir a Pagar</button>
+    </div>
+  </div>
+</div>
+
+<!-- PREMIUM OVERLAY -->
+<div id="premiumOverlay" class="pageOverlay">
+  <div class="pageCard">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2>Planes — ShopSAS</h2>
+      <button onclick="closePremium()" class="smallBtn">Cerrar</button>
+    </div>
+    <p style="color:var(--muted)">Elige entre la versión gratis y la premium.</p>
+    <div class="planRow" style="margin-top:12px">
+      <div class="plan">
+        <h3>Gratis</h3>
+        <ul>
+          <li>Búsquedas básicas</li>
+          <li>Comparador limitado</li>
+          <li>Anuncios</li>
+        </ul>
+      </div>
+      <div class="plan">
+        <h3>Premium — $5 / mes</h3>
+        <ul>
+          <li>Alertas personalizadas</li>
+          <li>Modo Eco avanzado</li>
+          <li>Sin anuncios</li>
+          <li>Prioridad en soporte</li>
+        </ul>
+        <div style="margin-top:12px">
+          <button class="subscribeBtn" onclick="subscribePremium()">Suscribirse — $5</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH OVERLAY -->
+<div id="authOverlay" class="pageOverlay">
+  <div class="pageCard">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 id="authTitle">Cuenta</h2>
+      <button onclick="closeAuth()" class="smallBtn">Cerrar</button>
+    </div>
+    <div id="authContent">
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button onclick="showRegister()" class="smallBtn">Registrarse</button>
+        <button onclick="showLogin()" class="smallBtn">Iniciar Sesión</button>
+      </div>
+      <div id="authFormArea" style="margin-top:12px"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  © 2025 ShopSAS — Compra inteligente, impacto real.
+</footer>
+
+<script>
+/* =========================
+   PRODUCTS INDEX (final)
+   Use only stable image URLs (Amazon CDN or placeholders)
+   ========================= */
+const productsIndex = [
+  {
+    id: "nike air force 1 blancos",
+    title: "Nike Air Force 1 Blancos",
+    image: "https://m.media-amazon.com/images/I/71dfxMFEWmL._AC_UY1000_.jpg",
+    keywords: ["nike","air","force","af1","air force","zapatillas","blancos","nike air"],
+    sellers: [
+      {vendor:"Amazon", price:120, oldPrice:140, deliveryDays:3, carbonKg:1.2, img:"https://m.media-amazon.com/images/I/71dfxMFEWmL._AC_UY1000_.jpg", url:"https://www.amazon.com/dp/B07PGL2ZSL"},
+      {vendor:"MercadoLibre", price:110, deliveryDays:5, carbonKg:2.5, img:"https://http2.mlstatic.com/D_NQ_NP_846909-MLU72604367138_112023-O.webp", url:"https://www.mercadolibre.com.mx/search?q=Nike+Air+Force+1+blancos"},
+      {vendor:"Temu", price:95, deliveryDays:14, carbonKg:6.8, img:"https://img.kwcdn.com/product/FANCY/80007b32-bcdc-43d3-8faf-b1c178aecbc6.jpg", url:"https://www.temu.com/search?q=Nike+Air+Force+1"},
+      {vendor:"Shein", price:85, deliveryDays:12, carbonKg:5.6, img:"https://img.shein.com/images/shein.com/2021/04/26/9/0f1a3a0b19b4c4a5028e9a6b8a3a0a77.jpg", url:"https://www.shein.com/search?keyword=Nike%20Air%20Force%201"},
+      {vendor:"Facebook Marketplace", price:75, deliveryDays:2, carbonKg:0.8, img:"https://via.placeholder.com/300x300.png?text=Marketplace+Item", url:"https://www.facebook.com/marketplace/search/?query=Nike%20Air%20Force%201"},
+      {vendor:"eBay", price:99, deliveryDays:7, carbonKg:3.2, img:"https://i.ebayimg.com/images/g/XYZ/s-l1600.jpg", url:"https://www.ebay.com/itm/1234567890"},
+      {vendor:"OutletStore", price:70, deliveryDays:10, carbonKg:4.0, img:"https://via.placeholder.com/300x300.png?text=Outlet+AF1", url:"https://example.com/outlet/nike-af1"},
+      {vendor:"LocalShop", price:130, deliveryDays:1, carbonKg:0.5, img:"https://via.placeholder.com/300x300.png?text=Tienda+Local", url:"https://example.com/local/nike-af1"},
+      {vendor:"ShopZ", price:105, deliveryDays:6, carbonKg:2.1, img:"https://via.placeholder.com/300x300.png?text=ShopZ", url:"https://example.com/shopz/nike-af1"},
+      {vendor:"CompareStore", price:98, deliveryDays:4, carbonKg:1.8, img:"https://via.placeholder.com/300x300.png?text=CompareStore", url:"https://example.com/compare/nike-af1"}
+    ]
+  },
+  {
+    id: "iphone 15 pro max",
+    title: "iPhone 15 Pro Max",
+    image: "https://m.media-amazon.com/images/I/41VblpZEUHL._AC_UF1000,1000_QL80_.jpg",
+    keywords: ["iphone","15","15 pro","15 pro max","iphone 15","apple","celular","iphone15"],
+    sellers: [
+      {vendor:"Amazon", price:1199, deliveryDays:2, carbonKg:1.0, img:"https://m.media-amazon.com/images/I/41VblpZEUHL._AC_UF1000,1000_QL80_.jpg", url:"https://www.amazon.com/dp/B0XXXXXXX"},
+      {vendor:"MercadoLibre", price:1150, deliveryDays:5, carbonKg:2.2, img:"https://http2.mlstatic.com/D_NQ_NP_961847-MLA71792593250_092023-O.webp", url:"https://www.mercadolibre.com.mx/search?q=iPhone+15+Pro+Max"},
+      {vendor:"Temu", price:980, deliveryDays:14, carbonKg:6.0, img:"https://img.kwcdn.com/product/open/2023-10-29/1698573539887-88a11e650b0d4e60a2cf76973a755265-goods.jpeg", url:"https://www.temu.com/search?q=iPhone+15+Pro+Max"},
+      {vendor:"eBay", price:1120, deliveryDays:7, carbonKg:3.3, img:"https://i.ebayimg.com/images/g/XYZ/s-l1600.jpg", url:"https://www.ebay.com/itm/1234567890"},
+      {vendor:"Walmart", price:1180, deliveryDays:4, carbonKg:2.0, img:"https://via.placeholder.com/300x300.png?text=Walmart+iPhone", url:"https://www.walmart.com/search/?query=iPhone%2015%20Pro%20Max"},
+      {vendor:"RefurbMarket", price:899, deliveryDays:8, carbonKg:4.5, img:"https://via.placeholder.com/300x300.png?text=Refurbished", url:"https://example.com/refurb/iphone15"},
+      {vendor:"LocalElectronics", price:1210, deliveryDays:1, carbonKg:0.5, img:"https://via.placeholder.com/300x300.png?text=Local+Electro", url:"https://example.com/local/iphone15"},
+      {vendor:"CompareTech", price:1099, deliveryDays:6, carbonKg:2.9, img:"https://via.placeholder.com/300x300.png?text=CompareTech", url:"https://example.com/compare/iphone15"},
+      {vendor:"ShopGlobal", price:1175, deliveryDays:10, carbonKg:5.0, img:"https://via.placeholder.com/300x300.png?text=ShopGlobal", url:"https://example.com/shopglobal/iphone15"},
+      {vendor:"CarrierStore", price:1200, deliveryDays:1, carbonKg:0.6, img:"https://via.placeholder.com/300x300.png?text=Carrier+Store", url:"https://example.com/carrier/iphone15"}
+    ]
+  },
+  {
+    id: "jean paul gaultier le beau le parfum 125ml",
+    title: "Jean Paul Gaultier — Le Beau Le Parfum 125ml",
+    image: "https://m.media-amazon.com/images/I/7160ZQXrMEL._AC_UF1000,1000_QL80_.jpg",
+    keywords: ["jean","paul","gaultier","le beau","le parfum","perfume","125ml","lebeau"],
+    sellers: [
+      {vendor:"Amazon", price:108, deliveryDays:3, carbonKg:1.0, img:"https://m.media-amazon.com/images/I/7160ZQXrMEL._AC_UF1000,1000_QL80_.jpg", url:"https://www.amazon.com/dp/B08XXXXXX"},
+      {vendor:"MercadoLibre", price:95, deliveryDays:6, carbonKg:2.6, img:"https://http2.mlstatic.com/D_NQ_NP_710479-MLA71711186141_092023-O.webp", url:"https://www.mercadolibre.com.mx/search?q=Jean+Paul+Gaultier+Le+Beau+125ml"},
+      {vendor:"FragranceShop", price:102, deliveryDays:4, carbonKg:1.4, img:"https://via.placeholder.com/300x300.png?text=Perfume", url:"https://example.com/fragrances/lebeau"}
+    ]
+  },
+  {
+    id: "reloj plateado",
+    title: "Reloj plateado",
+    image: "https://m.media-amazon.com/images/I/81utX7v7Z3L._AC_UL1500_.jpg",
+    keywords: ["reloj","plateado","watch","silver","reloj plata"],
+    sellers: [
+      {vendor:"Amazon", price:35, deliveryDays:3, carbonKg:0.9, img:"https://m.media-amazon.com/images/I/81utX7v7Z3L._AC_UL1500_.jpg", url:"https://www.amazon.com/dp/B07XXXXXX"},
+      {vendor:"Shein", price:12, deliveryDays:10, carbonKg:3.8, img:"https://img.shein.com/images/shein.com/202212/36/29fda4b56d23f89185bbff1dd6ec8ab9.jpeg", url:"https://www.shein.com/search?keyword=silver%20watch"},
+      {vendor:"eBay", price:28, deliveryDays:7, carbonKg:2.5, img:"https://via.placeholder.com/300x300.png?text=Watch", url:"https://www.ebay.com/itm/1234567890"}
+    ]
+  },
+  {
+    id: "balon de futbol mundial qatar 2022",
+    title: "Balón de fútbol — Qatar 2022",
+    image: "https://m.media-amazon.com/images/I/71wSq0UPYX._AC_UL1500_.jpg",
+    keywords: ["balon","balón","futbol","football","qatar","qatar 2022","world cup","fifa"],
+    sellers: [
+      {vendor:"Amazon", price:30, deliveryDays:4, carbonKg:1.1, img:"https://m.media-amazon.com/images/I/71wSq0UPYX._AC_UL1500_.jpg", url:"https://www.amazon.com/dp/B09XXXXXX"},
+      {vendor:"MercadoLibre", price:25, deliveryDays:6, carbonKg:2.2, img:"https://http2.mlstatic.com/D_NQ_NP_676158-MLA45265231363_032021-O.webp", url:"https://www.mercadolibre.com.mx/search?q=balon+qatar+2022"},
+      {vendor:"SportStore", price:32, deliveryDays:3, carbonKg:1.2, img:"https://via.placeholder.com/300x300.png?text=Ball", url:"https://example.com/sportstore/qatarball"}
+    ]
+  }
+];
+
+/* sponsored ad cards in-feed (non-explicit) */
+const sponsoredAds = [
+  {title:"Ahorra en envíos con EcoShip", desc:"Envíos rápidos con menor huella. Descubre tarifas.", img:"https://via.placeholder.com/300x200.png?text=EcoShip", url:"https://example.com/ecoship"},
+  {title:"Protege tu compra — Garantía Plus", desc:"Extiende la garantía de tus productos favoritos.", img:"https://via.placeholder.com/300x200.png?text=Garantia+Plus", url:"https://example.com/garantia"}
+];
+
+/* HELPERS */
+function safeImg(url){
+  return url || "data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D'400'%20height%3D'400'%20xmlns%3D'http://www.w3.org/2000/svg'%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20fill%3D'%23f3f5f7'/%3E%3Ctext%20x%3D'50%25'%20y%3D'50%25'%20dominant-baseline%3D'middle'%20text-anchor%3D'middle'%20fill%3D'%23999'%20font-size%3D'18'%3EImagen%20no%20disponible%3C/text%3E%3C/svg%3E";
+}
+function tokenize(text){ return text.toLowerCase().split(/[^a-z0-9áéíóúñ]+/).filter(Boolean); }
+function score(item, mode="balanced"){ const maxPrice=2000,maxDays=30,maxCarbon=10; const p=1-Math.min(item.price/maxPrice,1); const d=1-Math.min(item.deliveryDays/maxDays,1); const c=1-Math.min(item.carbonKg/maxCarbon,1); let wP=0.5,wD=0.3,wC=0.2; if(mode==="eco"){wP=0.3;wD=0.2;wC=0.5;} if(mode==="price"){wP=0.7;wD=0.2;wC=0.1;} return Math.round((p*wP + d*wD + c*wC)*100); }
+
+/* CART */
+let CART = JSON.parse(localStorage.getItem('shopsas_cart')||'[]');
+function updateCartCount(){ document.getElementById('cartCount').innerText = CART.length; }
+updateCartCount();
+
+function addToCart(item){
+  const it = { vendor:item.vendor, title:item.title, price:item.price, img:item.img, url:item.url };
+  CART.push(it); localStorage.setItem('shopsas_cart', JSON.stringify(CART)); updateCartCount(); renderCartPanel();
+  // subtle UX: brief highlight
+  const el = document.querySelector('.brand'); el.animate([{transform:'scale(1)'},{transform:'scale(1.02)'},{transform:'scale(1)'}],{duration:300});
+}
+
+function renderCartPanel(){
+  const panel = document.getElementById('cartPanel'); const container = document.getElementById('cartItems'); container.innerHTML='';
+  if(CART.length===0){ container.innerHTML = '<div style="padding:12px;color:var(--muted)">Tu carrito está vacío.</div>'; document.getElementById('cartTotal').innerText='0.00'; return; }
+  let total=0; CART.forEach((c,i)=>{ total+=Number(c.price); const div=document.createElement('div'); div.className='cartItem'; div.innerHTML = `<img src="${safeImg(c.img)}" alt="img"><div class="cinfo"><div style="font-weight:600">${c.title}</div><div style="font-size:13px;color:var(--muted)">${c.vendor}</div><div style="margin-top:6px;font-weight:700">$${c.price}</div></div><div><button onclick="removeFromCart(${i})" class="smallBtn">Eliminar</button></div>`; container.appendChild(div); }); document.getElementById('cartTotal').innerText = total.toFixed(2);
+}
+
+function toggleCart(){ const panel=document.getElementById('cartPanel'); if(panel.style.display==='none'||panel.style.display==='') { renderCartPanel(); panel.style.display='block'; } else panel.style.display='none'; }
+function removeFromCart(index){ CART.splice(index,1); localStorage.setItem('shopsas_cart', JSON.stringify(CART)); updateCartCount(); renderCartPanel(); }
+function checkout(){ if(CART.length===0) return alert('Carrito vacío.'); let summary='Resumen:\\n'; let total=0; CART.forEach(c=>{ summary+=`- ${c.title} (${c.vendor}) - $${c.price}\\n`; total+=Number(c.price); }); summary+=`Total: $${total.toFixed(2)}`; alert(summary+'\\n\\n(Para pagar, usa el botón "Comprar ahora" de cada vendedor).'); }
+
+/* SEARCH (partial matches) */
+function findProductByQuery(q){
+  const tokens = tokenize(q);
+  if(tokens.length===0) return null;
+  const scored = productsIndex.map(p => {
+    let s=0; const ttitle=p.title.toLowerCase();
+    if(ttitle.includes(q.toLowerCase())) s+=30;
+    tokens.forEach(tok => {
+      p.keywords.forEach(k => { if(k.includes(tok)) s+=8; });
+      tokenize(p.title).forEach(ptok => { if(ptok.includes(tok)) s+=3; });
+    });
+    return {product:p, score:s};
+  });
+  scored.sort((a,b)=>b.score-a.score);
+  const best = scored[0];
+  return (best && best.score>0)? best.product : null;
+}
+
+function renderQuery(q){
+  const product = findProductByQuery(q);
+  const list = document.getElementById('resultsList'); list.innerHTML=''; const countText=document.getElementById('resultsCount');
+  if(!product){ list.innerHTML=`<div style="padding:20px;background:#fff;border-radius:12px;box-shadow:0 6px 18px rgba(15,23,42,0.04)">No se encontraron resultados para "<b>${q}</b>". Prueba con "nike air force" o "iphone 15".</div>`; countText.innerText='0 vendedores'; return; }
+
+  const sellers = product.sellers.slice();
+  const mode = document.getElementById('modeSelect')? document.getElementById('modeSelect').value : 'balanced';
+  const sort = document.getElementById('sortSelect')? document.getElementById('sortSelect').value : 'score';
+  const maxCount = Number(document.getElementById('countSelect')? document.getElementById('countSelect').value:5);
+  const deliveryFilter = document.getElementById('deliveryFilter')? document.getElementById('deliveryFilter').value:'any';
+
+  let listS = sellers.slice();
+  if(deliveryFilter!=='any'){ const maxD=Number(deliveryFilter); listS=listS.filter(s=> (s.deliveryDays||99) <= maxD); }
+
+  listS.forEach(s=> s._score = score(s, mode==="eco"?"eco":(mode==="price"?"price":"balanced")));
+
+  if(sort==='price_asc') listS.sort((a,b)=> a.price-b.price);
+  else if(sort==='price_desc') listS.sort((a,b)=> b.price-a.price);
+  else if(sort==='fast') listS.sort((a,b)=> (a.deliveryDays||99)-(b.deliveryDays||99));
+  else if(sort==='eco') listS.sort((a,b)=> (a.carbonKg||9)-(b.carbonKg||9));
+  else listS.sort((a,b)=> b._score - a._score);
+
+  const finalS = listS.slice(0, maxCount);
+  document.getElementById('resultsTitle').innerText = product.title;
+  countText.innerText = `${finalS.length} vendedores`;
+
+  // header card with product summary
+  const headerCard = document.createElement('div'); headerCard.className='card'; headerCard.style.marginBottom='14px';
+  headerCard.innerHTML = `<div class="thumb"><img src="${safeImg(product.image)}" alt="${product.title}"></div><div class="info"><div style="font-weight:700;font-size:18px">${product.title}</div><div style="color:var(--muted);margin-top:6px">Comparando múltiples tiendas • Elige por precio, rapidez o sostenibilidad</div><div style="margin-top:10px;color:var(--muted)"><strong>Palabras clave:</strong> ${product.keywords.slice(0,6).join(', ')}</div></div><div class="buyCol"><div style="font-size:13px;color:var(--muted)">Resumen</div><div style="height:8px"></div><a class="buyBtn" href="${finalS[0] ? finalS[0].url : '#'}" target="_blank" rel="noopener">Comprar mejor oferta</a></div>`;
+  list.appendChild(headerCard);
+
+  // sellers and sponsored ad every 4 sellers
+  let sellerCount=0;
+  finalS.forEach((s,i)=>{
+    const card = document.createElement('div'); card.className='card';
+    card.innerHTML = `<div class="thumb"><img src="${safeImg(s.img)}" alt="${s.vendor}"></div><div class="info"><div class="vendorTag">${s.vendor}</div><div class="title">${product.title}</div><div class="meta">Entrega: ${s.deliveryDays? s.deliveryDays+' días':'---'} • Huella: ${s.carbonKg? s.carbonKg+' kg CO₂':'---'}</div><div class="sellerList"><div class="seller">Score: ${s._score}</div><div class="seller">Distancia aprox.: ${Math.round(Math.random()*300)} km</div><div class="seller">Stock: ${Math.random()>0.15? 'Disponible':'Pocas unidades'}</div></div></div><div class="buyCol"><div class="priceRow"><div><div class="price">$${s.price}</div>${s.oldPrice?`<div class="oldPrice">$${s.oldPrice}</div>`:''}</div></div><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px"><a class="buyBtn" href="${s.url}" target="_blank" rel="noopener noreferrer">Comprar ahora</a><button class="addBtn">Añadir al carrito</button><button class="smallBtn" onclick="showAllSellers('${encodeURIComponent(product.id)}')">Ver más vendedores</button></div></div>`;
+    list.appendChild(card);
+    // attach add to cart handler
+    setTimeout(()=>{ const b = card.querySelector('.addBtn'); b.addEventListener('click', ()=> addToCart({vendor:s.vendor, title:product.title, price:s.price, img:s.img, url:s.url})); },0);
+    sellerCount++;
+    if(sellerCount % 4 === 0){
+      const ad = sponsoredAds[(sellerCount/4 - 1) % sponsoredAds.length];
+      const adCard = document.createElement('div'); adCard.className='card sponsored'; adCard.style.marginTop='10px';
+      adCard.innerHTML = `<img src="${ad.img}" alt="Ad" style="width:120px;height:80px;object-fit:cover;border-radius:8px"><div style="flex:1"><div style="font-weight:700">${ad.title}</div><div class="smeta">${ad.desc}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px"><a class="smallBtn" href="${ad.url}" target="_blank">Ver</a></div>`;
+      list.appendChild(adCard);
+    }
+  });
+}
+
+/* show all sellers (opens a simple modal with full list) */
+function showAllSellers(productId){
+  const p = productsIndex.find(x=>x.id===decodeURIComponent(productId));
+  if(!p) return alert('No encontrado');
+  let html = `<div style="max-height:60vh;overflow:auto">`;
+  p.sellers.forEach(s=> html += `<div style="display:flex;gap:10px;padding:8px;border-bottom:1px solid #f1f5f9"><img src="${safeImg(s.img)}" style="width:64px;height:64px;object-fit:contain"><div style="flex:1"><div style="font-weight:700">${s.vendor}</div><div style="color:var(--muted)">$${s.price} • Entrega: ${s.deliveryDays || '---'} días</div></div><div><a class="buyBtn" href="${s.url}" target="_blank">Comprar</a></div></div>` );
+  html += `</div>`;
+  // quick modal
+  const overlay = document.createElement('div'); overlay.className='pageOverlay'; overlay.style.display='flex';
+  const card = document.createElement('div'); card.className='pageCard'; card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h3>Vendedores — ${p.title}</h3><button class="smallBtn">Cerrar</button></div>${html}`; overlay.appendChild(card);
+  document.body.appendChild(overlay);
+  card.querySelector('.smallBtn').addEventListener('click', ()=> document.body.removeChild(overlay));
+}
+
+/* UI handlers */
+document.getElementById('searchBtn').addEventListener('click', ()=>{ const q = document.getElementById('q').value.trim(); if(!q) return alert('Escribe un producto, por ejemplo: nike air force'); renderQuery(q); });
+document.getElementById('q').addEventListener('keyup',(e)=>{ if(e.key==='Enter') document.getElementById('searchBtn').click();});
+document.getElementById('cartBtn').addEventListener('click', toggleCart);
+document.getElementById('premiumBtn').addEventListener('click', ()=> document.getElementById('premiumOverlay').style.display='flex');
+function closePremium(){ document.getElementById('premiumOverlay').style.display='none'; }
+function subscribePremium(){ alert('Suscrito a Premium — $5/mes (simulado)'); closePremium(); }
+document.getElementById('accountBtn').addEventListener('click', ()=> { document.getElementById('authOverlay').style.display='flex'; document.getElementById('authTitle').innerText='Cuenta'; document.getElementById('authFormArea').innerHTML=''; });
+function closeAuth(){ document.getElementById('authOverlay').style.display='none'; }
+function showRegister(){ document.getElementById('authTitle').innerText='Registrarse'; document.getElementById('authFormArea').innerHTML=`<form class="authForm" onsubmit="event.preventDefault(); registerUser();"><input id="regName" placeholder="Nombre completo" required><input id="regEmail" placeholder="Email" type="email" required><input id="regPass" placeholder="Contraseña" type="password" required><button class="subscribeBtn" type="submit">Crear cuenta</button></form>`;}
+function showLogin(){ document.getElementById('authTitle').innerText='Iniciar Sesión'; document.getElementById('authFormArea').innerHTML=`<form class="authForm" onsubmit="event.preventDefault(); loginUser();"><input id="logEmail" placeholder="Email" type="email" required><input id="logPass" placeholder="Contraseña" type="password" required><button class="subscribeBtn" type="submit">Entrar</button></form>`;}
+function registerUser(){ alert('Usuario creado (simulado): ' + document.getElementById('regName').value); closeAuth(); }
+function loginUser(){ alert('Sesión iniciada (simulado): ' + document.getElementById('logEmail').value); closeAuth(); }
+
+/* init */
+window.addEventListener('load', ()=>{ CART = JSON.parse(localStorage.getItem('shopsas_cart')||'[]'); updateCartCount(); });
+// expose addToCart so inline handlers (if any) can call
+window.addToCart = addToCart;
+</script>
+</body>
+</html>
+
+
